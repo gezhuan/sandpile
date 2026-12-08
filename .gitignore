@@ -1,0 +1,35 @@
+
+# CMake generated files
+**/CMakeCache.txt
+**/CMakeFiles/
+**/Makefile
+**/cmake_install.cmake
+**/compile_commands.json
+**/Testing/
+
+# Build directories
+build/
+_build/
+cmake-build-*/
+
+# Executables and compiled objects
+/sandpile
+/sandpile.before-*
+*.o
+*.obj
+*.a
+*.so
+
+# Simulation output files
+*.h5
+*.hdf5
+*.xmf
+*.res
+*.log
+
+# Backup files
+*.before-*
+
+# Windows metadata
+*:Zone.Identifier
+

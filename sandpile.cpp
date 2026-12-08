@@ -325,6 +325,7 @@ static void SetupInjection(DEM::Domain &d, void *UD)
         ++dat.ADDS;
     }
 
+
     if (!circles.empty())
     {
 #ifndef USE_CUDA
@@ -372,8 +373,7 @@ static void BuildPackingGeometry(DEM::Domain &d, const InputData &p)
     // 1. 几何参数
     // --------------------------------------------------
 
-    if (p.R_base <= 0.0 || p.L_z <= 0.0 ||
-        p.R <= 0.0 || p.Rp_base <= 0.0)
+    if (p.R_base <= 0.0 || p.L_z <= 0.0 || p.R <= 0.0 || p.Rp_base <= 0.0)
     {
         throw new Fatal(
             "BuildPackingGeometry: invalid geometry parameters");
@@ -395,7 +395,7 @@ static void BuildPackingGeometry(DEM::Domain &d, const InputData &p)
     const double particleExtent =std::max(std::max(p.R, p.Rp_base),std::max(p.scaleR * p.R, p.w_th));
     // 漏斗出口半宽。
     // 当前默认至少为 R_base 的一半，并保留足够的颗粒通行空间。
-    const double bottomHalfWidth =std::max(0.5 * p.R_base, 4.0 * particleExtent);
+    const double bottomHalfWidth =std::max(0.5 * p.R_base, 12.0 * particleExtent);
 
     if (bottomHalfWidth >= topHalfWidth)
     {
@@ -439,16 +439,10 @@ static void BuildPackingGeometry(DEM::Domain &d, const InputData &p)
     // 5. 漏斗四面斜板
     // 上端：z = 0，半宽 topHalfWidth
     // 下端：z = -L_z，半宽 bottomHalfWidth
-    // --------------------------------------------------
-    // x 负方向斜板
     d.AddPlane(-22,Vec3_t(-funnelMid, 0.0, funnelMidZ),p.w_th,funnelLength, boxWidth,1.0, -M_PI / 2.0 - funnelAngle, &axis1);
-    // x 正方向斜板
     d.AddPlane(-23,Vec3_t(funnelMid, 0.0, funnelMidZ),p.w_th,funnelLength, boxWidth,1.0, M_PI / 2.0 + funnelAngle, &axis1);
-    // y 负方向斜板
     d.AddPlane(-24,Vec3_t(0.0, -funnelMid, funnelMidZ),p.w_th,boxWidth, funnelLength,1.0, M_PI / 2.0 + funnelAngle, &axis0);
-    // y 正方向斜板
     d.AddPlane(-25,Vec3_t(0.0, funnelMid, funnelMidZ),p.w_th,boxWidth, funnelLength,1.0, -M_PI / 2.0 - funnelAngle, &axis0);
-    // 固定全部边界
     FixContainerPlanes(d);
 
     for (size_t i = 0; i < d.Particles.Size(); ++i)
@@ -520,9 +514,13 @@ static void RunAvalanche(const InputData &p, size_t Nproc, size_t cl)
     FixContainerPlanes(d);
     ConfigureParticles(d,p);
 
+    cout << "\n--- Avalanche Domain state after Load ---" << endl;
     cout << "CACU "  << d.CriticalDt()      << endl;
     cout << "Nproc " << Nproc               << endl;
     cout << "Omp "   << omp_get_max_threads()<< endl;
+    cout << "Domain Time       = " << d.Time << endl;
+    cout << "Domain Iteration  = " << d.iter << endl;
+    cout << "Initialized       = " << d.Initialized << endl;
 
     d.Alpha=p.R/2.0;
     ConfigureHighOutput(d,p.hfAvalanche,"Avalanche");

@@ -17,14 +17,14 @@ SET(MECHSYS_CUDA_ARCHITECTURES "80;86;89" CACHE STRING
 
 SET(PROGS
     # tlbmdem01
-    # tlbmdem02
+     sandpile
 )
 
 SET(CUDAPROGS
     # tlbmdem_cu_01
     # SGCBORUNGPU
     # Sheargpu
-    suspensioncu
+    #suspensioncu
 )
 
 FOREACH(var ${PROGS})
